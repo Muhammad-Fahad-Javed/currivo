@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { HistoricalRatesExplorer } from "@/components/converter/HistoricalRatesExplorer";
-import { AdSlot } from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
-  title: "Historical Exchange Rates",
+  title: "Historical Exchange Rates — 7D to 1Y ECB Reference Charts",
   description:
-    "Explore how a currency pair has moved over the last 7, 30, 90, or 365 days, including the high, low, average, and percentage change.",
+    "Explore interactive historical exchange-rate charts across 7 days, 1 month, 3 months, 6 months, and 1 year using European Central Bank reference rates.",
   alternates: { canonical: "/historical-rates" },
 };
 
@@ -14,23 +14,36 @@ export default function HistoricalRatesPage() {
   return (
     <Container className="py-12 sm:py-16">
       <div className="max-w-2xl">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-emerald-strong">Tool</p>
-        <h1 className="mt-2 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-          Historical rates
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-secondary">
+          Historical Data
+        </p>
+        <h1 className="mt-2.5 font-display text-4xl font-normal tracking-tight text-ink sm:text-5xl">
+          Historical exchange rates
         </h1>
-        <p className="mt-3 text-ink-muted leading-relaxed">
-          See how a currency pair has moved over time, sourced from published reference
-          rates. Coverage is limited to major currencies tracked by our historical data
-          provider — if a pair isn&rsquo;t available, we&rsquo;ll say so rather than estimate.
+        <p className="mt-3 text-base leading-relaxed text-ink-secondary">
+          Inspect historical reference rates from the European Central Bank (via Frankfurter) across
+          30 major currencies. Pairs outside ECB coverage display an explicit notice rather than
+          synthetic estimates.
         </p>
       </div>
 
       <div className="mt-8">
-        <HistoricalRatesExplorer />
+        <HistoricalRatesExplorer initialBase="USD" initialQuote="BRL" />
       </div>
 
-      <div className="mt-12 max-w-2xl">
-        <AdSlot id="historical-below" />
+      <div className="mt-10 flex flex-wrap gap-3 text-sm">
+        <Link
+          href="/tools/currency-comparison"
+          className="rounded-md border border-border bg-surface px-4 py-2 text-ink transition-colors hover:border-ink"
+        >
+          Currency Comparison Tool →
+        </Link>
+        <Link
+          href="/data-sources"
+          className="rounded-md border border-border bg-bg px-4 py-2 text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+        >
+          Read Data Sources &amp; Methodology →
+        </Link>
       </div>
     </Container>
   );

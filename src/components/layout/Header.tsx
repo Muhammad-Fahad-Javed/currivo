@@ -1,80 +1,121 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { Container } from "@/components/ui/Container";
-import { SiteSearch } from "@/components/layout/SiteSearch";
+import { CurrivoWordmark } from "@/components/brand/CurrivoMark";
+import { SiteSearch, type SearchArticleItem } from "@/components/layout/SiteSearch";
+import type { NavItem } from "@/lib/cms/types";
 
-const navLinks = [
-  { href: "/converter", label: "Convert" },
-  { href: "/rates", label: "Rates" },
-  { href: "/freelancer-calculator", label: "Tools" },
-  { href: "/guides", label: "Guides" },
-];
-
-export function Header() {
-  return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
-      <Container className="flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="flex items-baseline gap-2 shrink-0">
-          <span className="font-display text-2xl font-semibold tracking-tight text-ink">
-            Currivo
-          </span>
-        </Link>
-
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm text-ink-muted transition-colors hover:text-ink"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <SiteSearch />
-          <Link
-            href="/converter"
-            className="hidden sm:inline-flex items-center rounded-sm bg-emerald px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-strong"
-          >
-            Open converter
-          </Link>
-          <MobileMenu />
-        </div>
-      </Container>
-    </header>
-  );
+interface HeaderProps {
+  navItems: NavItem[];
+  articles: SearchArticleItem[];
+  siteName?: string;
 }
 
-function MobileMenu() {
+export function Header({ navItems, articles }: HeaderProps) {
+  const pathname = usePathname();
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
+  const mobileOpen = openForPath === pathname;
+
+  function isActive(href: string) {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
   return (
-    <details className="md:hidden relative">
-      <summary
-        className="list-none flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm border border-line text-ink"
-        aria-label="Open menu"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      </summary>
-      <nav
-        aria-label="Mobile"
-        className="absolute right-0 top-11 w-56 rounded-sm border border-line bg-paper-raised p-2 shadow-lg"
-      >
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="block rounded-sm px-3 py-2 text-sm text-ink hover:bg-emerald-tint"
-          >
-            {link.label}
-          </Link>
-        ))}
-        <div className="my-1 h-px bg-line" />
-        <Link href="/converter" className="block rounded-sm px-3 py-2 text-sm font-medium text-emerald-strong">
-          Open converter
+    <header className="sticky top-0 z-40 border-b border-border bg-surface-elevated/95 backdrop-blur supports-[backdrop-filter]:bg-surface-elevated/90">
+      <Container className="flex h-15 items-center justify-between gap-4">
+        <Link href="/" className="shrink-0">
+          <CurrivoWordmark />
         </Link>
-      </nav>
-    </details>
+
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+          {navItems.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.id}
+                href={link.href}
+                className={`relative px-3 py-2 text-sm transition-colors ${
+                  active ? "font-medium text-ink" : "text-ink-secondary hover:text-ink"
+                }`}
+              >
+                {link.label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    className="absolute inset-x-3 -bottom-[1px] h-[2px] bg-ink"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          <SiteSearch articles={articles} />
+          <Link
+            href="/tools/currency-converter"
+            className="hidden sm:inline-flex items-center rounded border border-ink bg-ink px-3.5 py-1.5 text-xs font-medium text-on-dark transition-colors hover:bg-dark"
+          >
+            Open Converter
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpenForPath((cur) => (cur === pathname ? null : pathname))}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="flex h-9 w-9 items-center justify-center rounded border border-border bg-surface-elevated text-ink lg:hidden"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </Container>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
+            className="border-b border-border bg-surface-elevated lg:hidden"
+          >
+            <Container className="py-3">
+              <nav aria-label="Mobile" className="flex flex-col divide-y divide-border">
+                {navItems.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.id}
+                      href={link.href}
+                      className={`flex items-center justify-between py-2.5 text-sm ${
+                        active ? "font-medium text-ink" : "text-ink-secondary"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <span className="text-xs text-ink-subtle">→</span>
+                    </Link>
+                  );
+                })}
+                <div className="pt-3">
+                  <Link
+                    href="/tools/currency-converter"
+                    className="flex w-full items-center justify-center rounded bg-ink px-4 py-2.5 text-sm font-medium text-on-dark"
+                  >
+                    Open Converter
+                  </Link>
+                </div>
+              </nav>
+            </Container>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

@@ -2,20 +2,43 @@ export function SectionHeading({
   eyebrow,
   title,
   description,
+  dark = false,
+  align = "left",
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
+  dark?: boolean;
+  align?: "left" | "center";
 }) {
+  const alignClass = align === "center" ? "mx-auto text-center" : "";
   return (
-    <div className="max-w-2xl">
+    <div className={`max-w-2xl ${alignClass}`}>
       {eyebrow && (
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-emerald-strong">{eyebrow}</p>
+        <p
+          className={`text-xs font-medium ${
+            dark ? "text-on-dark-muted" : "text-ink-secondary"
+          }`}
+        >
+          {eyebrow}
+        </p>
       )}
-      <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+      <h2
+        className={`heading-section ${eyebrow ? "mt-1.5" : ""} ${
+          dark ? "text-on-dark" : "text-ink"
+        }`}
+      >
         {title}
       </h2>
-      {description && <p className="mt-3 text-ink-muted leading-relaxed">{description}</p>}
+      {description && (
+        <p
+          className={`mt-2.5 text-[15px] leading-relaxed ${
+            dark ? "text-on-dark-muted" : "text-ink-secondary"
+          }`}
+        >
+          {description}
+        </p>
+      )}
     </div>
   );
 }

@@ -2,82 +2,113 @@
 
 import { useState } from "react";
 import { CurrencySelect } from "@/components/currency/CurrencySelect";
+import { CopyValueButton, DecimalInput, SummaryRow, ToolField } from "@/components/tools/ToolUi";
 import { useRates } from "@/lib/currency/useRates";
 import { formatAmount, formatRelativeTime } from "@/lib/currency/format";
+import { calculateTravelBudget, parseNonNegative } from "@/lib/tools/calculations";
 import { RateDisclaimer } from "@/components/ui/Disclaimer";
 
 export function TravelMoneyCalculator() {
-  const [days, setDays] = useState("7");
-  const [dailyBudget, setDailyBudget] = useState("100");
+  const [daysStr, setDaysStr] = useState("10");
+  const [dailyStr, setDailyStr] = useState("120");
+  const [contingencyStr, setContingencyStr] = useState("10");
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("EUR");
 
   const { rates, updatedAt, loading, error } = useRates(fromCurrency);
-  const rate = rates?.[toCurrency];
+  const rate = fromCurrency === toCurrency ? 1 : rates?.[toCurrency];
 
-  const numDays = Number(days);
-  const numBudget = Number(dailyBudget);
-  const valid =
-    days.trim() !== "" && dailyBudget.trim() !== "" && Number.isFinite(numDays) && Number.isFinite(numBudget) && numDays >= 0 && numBudget >= 0;
+  const days = parseNonNegative(daysStr);
+  const daily = parseNonNegative(dailyStr);
+  const contingency = parseNonNegative(contingencyStr);
 
-  const totalSource = valid ? numDays * numBudget : 0;
-  const totalTarget = rate !== undefined ? totalSource * rate : null;
+  const calc = calculateTravelBudget({
+    days: days.value,
+    dailyBudget: daily.value,
+    contingencyPct: contingency.value,
+    rate: rate ?? 0,
+  });
 
   return (
-    <div className="rounded-sm border border-line bg-paper-raised p-6">
+    <div className="rounded-xl border border-border bg-bg p-5 sm:p-7">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-faint">Trip duration (days)</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={days}
-            onChange={(e) => /^\d*$/.test(e.target.value) && setDays(e.target.value)}
-            className="mt-1.5 w-full rounded-sm border border-line bg-paper px-3 py-2.5 font-mono tabular text-ink outline-none focus-visible:border-emerald"
-          />
-        </label>
+        <ToolField label="Trip duration (days)">
+          <DecimalInput value={daysStr} onChange={setDaysStr} integerOnly />
+        </ToolField>
 
-        <label className="block">
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-faint">Daily budget</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={dailyBudget}
-            onChange={(e) => /^\d*\.?\d*$/.test(e.target.value) && setDailyBudget(e.target.value)}
-            className="mt-1.5 w-full rounded-sm border border-line bg-paper px-3 py-2.5 font-mono tabular text-ink outline-none focus-visible:border-emerald"
-          />
-        </label>
+        <ToolField label={`Daily spending budget (${fromCurrency})`}>
+          <DecimalInput value={dailyStr} onChange={setDailyStr} />
+        </ToolField>
 
-        <CurrencySelect id="travel-from" label="Budget currency" value={fromCurrency} onChange={setFromCurrency} />
-        <CurrencySelect id="travel-to" label="Destination currency" value={toCurrency} onChange={setToCurrency} />
+        <CurrencySelect
+          id="travel-from"
+          label="Home / budget currency"
+          value={fromCurrency}
+          onChange={setFromCurrency}
+        />
+        <CurrencySelect
+          id="travel-to"
+          label="Destination currency"
+          value={toCurrency}
+          onChange={setToCurrency}
+        />
+
+        <ToolField label="Contingency buffer (%)" hint="Optional safety margin">
+          <DecimalInput value={contingencyStr} onChange={setContingencyStr} />
+        </ToolField>
       </div>
 
-      <div className="mt-6 rounded-sm bg-emerald-tint px-4 py-4">
-        <p className="text-xs uppercase tracking-wide text-emerald-strong">Estimated total trip cost</p>
-        {error ? (
-          <p className="mt-1 text-sm text-rust">{error}</p>
-        ) : totalTarget !== null ? (
-          <>
-            <p className="mt-1 font-mono text-2xl tabular text-emerald-strong">
-              ≈ {formatAmount(totalTarget, toCurrency)} {toCurrency}
+      <div className="mt-6 divide-y divide-border border-t border-border pt-4">
+        <SummaryRow
+          label={`Base budget (${days.value} days × ${formatAmount(daily.value, fromCurrency)})`}
+          value={`${formatAmount(calc.baseSource, fromCurrency)} ${fromCurrency}`}
+        />
+        <SummaryRow
+          label={`Contingency buffer (${contingency.value}%)`}
+          value={`+ ${formatAmount(calc.bufferSource, fromCurrency)} ${fromCurrency}`}
+        />
+        <SummaryRow
+          label="Total home budget"
+          value={`${formatAmount(calc.totalSource, fromCurrency)} ${fromCurrency}`}
+          strong
+        />
+      </div>
+
+      <div className="dark-section mt-5 rounded-xl border border-dark-border bg-dark p-5 text-on-dark">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-on-dark-muted">
+              Estimated Destination Budget
             </p>
-            <p className="mt-1 font-mono text-sm tabular text-ink-muted">
-              {formatAmount(totalSource, fromCurrency)} {fromCurrency} total
-            </p>
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-ink-faint">{loading ? "Calculating…" : "—"}</p>
-        )}
+            {error ? (
+              <p className="mt-1.5 text-sm text-red-400">{error}</p>
+            ) : rate !== undefined && days.valid && daily.valid ? (
+              <>
+                <p className="mt-1.5 font-mono text-3xl font-semibold tabular text-on-dark">
+                  ≈ {formatAmount(calc.totalTarget, toCurrency)} {toCurrency}
+                </p>
+                <p className="mt-2 font-mono text-xs text-on-dark-muted">
+                  Daily spend equivalent: ≈ {formatAmount(calc.dailyTarget, toCurrency)} {toCurrency} / day
+                </p>
+              </>
+            ) : (
+              <p className="mt-1.5 text-sm text-on-dark-muted">
+                {loading ? "Calculating…" : "Enter valid trip details."}
+              </p>
+            )}
+          </div>
+          {rate !== undefined && !error && (
+            <CopyValueButton text={`${formatAmount(calc.totalTarget, toCurrency)} ${toCurrency}`} />
+          )}
+        </div>
         {updatedAt && !error && (
-          <p className="mt-1 text-xs text-ink-faint">Rate updated {formatRelativeTime(updatedAt)}</p>
+          <p className="mt-3 border-t border-dark-border pt-3 text-xs text-on-dark-muted">
+            Rate updated {formatRelativeTime(updatedAt)}
+          </p>
         )}
       </div>
 
-      <p className="mt-4 text-xs text-ink-faint">
-        This estimate covers your daily budget only — it doesn&rsquo;t include flights,
-        accommodation booked in advance, or card/ATM fees.
-      </p>
-      <RateDisclaimer className="mt-2" />
+      <RateDisclaimer className="mt-4" />
     </div>
   );
 }

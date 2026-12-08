@@ -1,23 +1,31 @@
 import Script from "next/script";
 
 interface AdSlotProps {
-  /** A short label for internal identification only, not shown to users. */
+  /** A short label for internal identification only. */
   id: string;
   className?: string;
+  /** Reserves vertical height when AdSense is active to eliminate CLS. */
+  minHeight?: number;
 }
 
 /**
- * Reusable ad placement. Renders nothing (not even a placeholder box) unless
- * NEXT_PUBLIC_ADSENSE_CLIENT_ID is configured, so the layout never ships
- * empty ad chrome. Once configured, drop the real AdSense <ins> markup and
- * ad slot ID in here per placement.
+ * AdSense-ready placement with CLS-safe height reservation.
+ * Renders nothing when NEXT_PUBLIC_ADSENSE_CLIENT_ID is unset.
  */
-export function AdSlot({ id, className = "" }: AdSlotProps) {
+export function AdSlot({ id, className = "", minHeight = 96 }: AdSlotProps) {
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
   if (!clientId) return null;
 
   return (
-    <div className={`w-full ${className}`} data-ad-slot={id}>
+    <aside
+      aria-label="Advertisement"
+      className={`w-full overflow-hidden rounded-lg border border-border bg-surface/60 px-3 py-2 ${className}`}
+      style={{ minHeight }}
+      data-ad-slot={id}
+    >
+      <p className="mb-1 text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+        Advertisement
+      </p>
       <Script
         id={`adsbygoogle-init-${id}`}
         strategy="lazyOnload"
@@ -27,11 +35,11 @@ export function AdSlot({ id, className = "" }: AdSlotProps) {
       />
       <ins
         className="adsbygoogle block"
-        style={{ display: "block" }}
+        style={{ display: "block", minHeight: minHeight - 28 }}
         data-ad-client={clientId}
         data-ad-format="auto"
         data-full-width-responsive="true"
       />
-    </div>
+    </aside>
   );
 }

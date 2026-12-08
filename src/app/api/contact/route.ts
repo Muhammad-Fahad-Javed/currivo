@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getClientIp, verifySameOrigin } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
+
+const contactRateWindow = new Map<string, { count: number; resetAt: number }>();
+
+function allowContactRequest(ip: string): boolean {
+  const now = Date.now();
+  const entry = contactRateWindow.get(ip);
+  if (!entry || now > entry.resetAt) {
+    contactRateWindow.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= 5) return false;
+  entry.count += 1;
+  return true;
+}
 
 interface ContactPayload {
   name?: unknown;
@@ -11,6 +26,16 @@ interface ContactPayload {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: "Invalid request origin." }, { status: 403 });
+  }
+  const ip = getClientIp(req);
+  if (!allowContactRequest(ip)) {
+    return NextResponse.json(
+      { ok: false, error: "Too many messages sent. Please wait a minute before trying again." },
+      { status: 429 }
+    );
+  }
   let body: ContactPayload;
   try {
     body = await req.json();

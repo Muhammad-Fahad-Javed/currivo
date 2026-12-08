@@ -1,14 +1,24 @@
 /**
- * Central site configuration.
+ * Central site configuration for Currivo Exchange.
  * NEXT_PUBLIC_SITE_URL must be set in production (see .env.example).
- * Falls back to a placeholder-free localhost URL only for local development.
  */
+function resolveSiteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  return "http://localhost:3000";
+}
+
 export const siteConfig = {
-  name: "Currivo",
+  name: "Currivo Exchange",
+  shortName: "Currivo",
   tagline: "Know Your Money's Value.",
   description:
-    "Currivo is a currency conversion and money-tools platform. Convert currencies instantly, compare exchange rates, explore historical movement, and use free calculators built for freelancers, travelers, and shoppers.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    "Convert currencies, explore exchange rates, and make smarter international money decisions with powerful financial tools.",
+  url: resolveSiteUrl(),
   twitterHandle: "@currivo",
   locale: "en_US",
 } as const;

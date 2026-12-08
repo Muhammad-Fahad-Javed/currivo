@@ -45,9 +45,16 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-sm border border-emerald/30 bg-emerald-tint px-5 py-6" role="status">
-        <p className="font-display text-lg text-emerald-strong">Message sent</p>
-        <p className="mt-2 text-sm text-ink-muted">{feedback}</p>
+      <div className="rounded-lg border border-border bg-surface px-6 py-7" role="status">
+        <p className="font-display text-2xl text-ink">Message received</p>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{feedback}</p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-5 inline-flex items-center rounded-md border border-border-strong bg-bg px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-on-dark"
+        >
+          Send another message
+        </button>
       </div>
     );
   }
@@ -55,48 +62,54 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div>
-        <label htmlFor="name" className="block text-xs font-medium uppercase tracking-wide text-ink-faint">Name</label>
+        <label htmlFor="name" className="block text-xs font-medium uppercase tracking-[0.12em] text-ink-secondary">
+          Name
+        </label>
         <input
           id="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="mt-1.5 w-full rounded-sm border border-line bg-paper-raised px-3 py-2.5 text-sm text-ink outline-none focus-visible:border-emerald"
+          className="mt-2 w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? "name-error" : undefined}
         />
-        {errors.name && <p id="name-error" className="mt-1 text-xs text-rust">{errors.name}</p>}
+        {errors.name && <p id="name-error" className="mt-1.5 text-xs text-negative">{errors.name}</p>}
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-xs font-medium uppercase tracking-wide text-ink-faint">Email</label>
+        <label htmlFor="email" className="block text-xs font-medium uppercase tracking-[0.12em] text-ink-secondary">
+          Email
+        </label>
         <input
           id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-1.5 w-full rounded-sm border border-line bg-paper-raised px-3 py-2.5 text-sm text-ink outline-none focus-visible:border-emerald"
+          className="mt-2 w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
         />
-        {errors.email && <p id="email-error" className="mt-1 text-xs text-rust">{errors.email}</p>}
+        {errors.email && <p id="email-error" className="mt-1.5 text-xs text-negative">{errors.email}</p>}
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-xs font-medium uppercase tracking-wide text-ink-faint">Message</label>
+        <label htmlFor="message" className="block text-xs font-medium uppercase tracking-[0.12em] text-ink-secondary">
+          Message
+        </label>
         <textarea
           id="message"
           rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1.5 w-full resize-y rounded-sm border border-line bg-paper-raised px-3 py-2.5 text-sm text-ink outline-none focus-visible:border-emerald"
+          className="mt-2 w-full resize-y rounded-md border border-border bg-bg px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? "message-error" : undefined}
         />
-        {errors.message && <p id="message-error" className="mt-1 text-xs text-rust">{errors.message}</p>}
+        {errors.message && <p id="message-error" className="mt-1.5 text-xs text-negative">{errors.message}</p>}
       </div>
 
       {errors.general && (
-        <p role="alert" className="rounded-sm border border-rust/30 bg-rust/5 px-4 py-3 text-sm text-rust">
+        <p role="alert" className="rounded-md border border-negative/30 bg-negative-tint px-4 py-3 text-sm text-negative">
           {errors.general}
         </p>
       )}
@@ -104,7 +117,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex items-center rounded-sm bg-emerald px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-strong disabled:opacity-60"
+        className="inline-flex items-center rounded-md bg-ink px-6 py-3 text-sm font-medium text-on-dark transition-all hover:bg-ink/85 disabled:opacity-60"
       >
         {status === "submitting" ? "Sending…" : "Send message"}
       </button>

@@ -12,11 +12,11 @@ export default function ContactPage() {
   return (
     <Container className="py-12 sm:py-16">
       <div className="max-w-xl">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-emerald-strong">Company</p>
-        <h1 className="mt-2 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-secondary">Company</p>
+        <h1 className="mt-2.5 font-display text-4xl font-normal tracking-tight text-ink sm:text-5xl">
           Contact
         </h1>
-        <p className="mt-3 text-ink-muted leading-relaxed">
+        <p className="mt-3 text-ink-secondary leading-relaxed">
           Spotted an error, have a suggestion, or want to ask something about a rate or tool?
           Send a message below.
         </p>

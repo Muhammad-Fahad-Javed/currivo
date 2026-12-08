@@ -11,9 +11,9 @@ export default function DisclaimerPage() {
   return (
     <Container className="py-12 sm:py-16">
       <div className="max-w-2xl">
-        <h1 className="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">Disclaimer</h1>
+        <h1 className="font-display text-4xl font-normal tracking-tight text-ink sm:text-5xl">Financial Disclaimer</h1>
 
-        <div className="mt-10 space-y-6 text-sm leading-relaxed text-ink-muted">
+        <div className="mt-10 space-y-6 border-t border-border pt-8 text-sm leading-relaxed text-ink-secondary">
           <p>
             Exchange rates and calculations shown on Currivo are provided for general
             informational purposes only. They are indicative mid-market rates sourced from

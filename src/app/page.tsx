@@ -2,11 +2,19 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ConverterCard } from "@/components/converter/ConverterCard";
+import { HeroInteractiveSection } from "@/components/home/HeroInteractiveSection";
+import { PopularConversionsCarousel } from "@/components/home/PopularConversionsCarousel";
+import { HistoricalRatesExplorer } from "@/components/converter/HistoricalRatesExplorer";
+import { StaggeredArticleTrio, StaggeredHighlights } from "@/components/ui/StaggeredCards";
 import { AdSlot } from "@/components/ads/AdSlot";
-import { featuredPairs, pairSlug } from "@/lib/currency/pairs";
-import { getCurrency } from "@/lib/currency/currencies";
+import { getLatestRates, getPairSnapshots } from "@/lib/currency/api";
+import { currencyList, getCurrency } from "@/lib/currency/currencies";
+import { formatRate, formatRelativeTime } from "@/lib/currency/format";
+import { pairSlug } from "@/lib/currency/pairs";
 import { siteConfig } from "@/lib/config";
+import { getPublishedArticles, getPublishedFaqs, readCmsStore } from "@/lib/cms/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `${siteConfig.name} — ${siteConfig.tagline}`,
@@ -14,258 +22,256 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const tools = [
-  { href: "/converter", title: "Currency Converter", desc: "Convert between any two of Currivo's supported currencies." },
-  { href: "/freelancer-calculator", title: "Freelancer Calculator", desc: "See what lands in your account after platform and payout fees." },
-  { href: "/salary-converter", title: "Salary Converter", desc: "Compare a salary across currencies and pay periods." },
-  { href: "/travel-money-calculator", title: "Travel Money Calculator", desc: "Budget a trip using a daily spend estimate." },
-  { href: "/shopping-currency-calculator", title: "Shopping Calculator", desc: "Price an item in your own currency before you buy." },
-  { href: "/currency-comparison", title: "Currency Comparison", desc: "Compare two currencies and see recent movement." },
-];
+const OVERVIEW_CODES = ["PKR", "BRL", "EUR", "GBP", "AED", "SAR", "INR", "CAD", "JPY", "AUD"];
 
-const faqs = [
-  {
-    q: "What is a currency exchange rate?",
-    a: "An exchange rate is the price of one currency expressed in another — for example, how many Pakistani Rupees one US Dollar can be exchanged for. Rates move continuously based on supply, demand, and macroeconomic factors.",
-  },
-  {
-    q: "How does Currivo calculate conversions?",
-    a: "Currivo multiplies your amount by the current mid-market rate for the currency pair you select. The mid-market rate is the midpoint between global buy and sell prices, before any provider margin is added.",
-  },
-  {
-    q: "How often are exchange rates updated?",
-    a: "Rates are refreshed from our data provider roughly every few minutes. Each result shows exactly when the rate was last updated, so you always know how current it is.",
-  },
-  {
-    q: "Why can my bank show a different rate?",
-    a: "Banks, card networks, and money transfer services add their own margin on top of the mid-market rate, and some charge a separate fee. That's why the amount you receive is usually a little different from Currivo's estimate.",
-  },
-  {
-    q: "What is the mid-market rate?",
-    a: "It's the exchange rate used by banks and financial institutions when trading currencies with each other, without any retail margin added. It's the most neutral reference point for what a currency is 'really' worth.",
-  },
-  {
-    q: "Can I use Currivo for international payments?",
-    a: "Currivo is an information tool, not a payment or transfer service. Use it to understand rates and estimate amounts before choosing a bank, card, or transfer provider to complete a payment.",
-  },
-];
+export default async function HomePage() {
+  const store = readCmsStore();
+  const { categories, homepage, homepagePairs, settings } = store;
+  const publishedArticles = getPublishedArticles();
+  const faqs = getPublishedFaqs();
 
-export default function HomePage() {
+  const [pairSnapshots, usdRates] = await Promise.all([
+    getPairSnapshots(homepagePairs),
+    getLatestRates("USD"),
+  ]);
+
+  const categoryMap = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
+  const trioArticles = publishedArticles.slice(1, 4);
+
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-line">
-        <Container className="grid grid-cols-1 gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-center">
-          <div className="animate-rise" style={{ animationDelay: "40ms" }}>
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-emerald-strong">
-              Currency conversion, done clearly
-            </p>
-            <h1 className="mt-3 font-display text-5xl font-medium leading-[1.05] tracking-tight text-ink sm:text-6xl">
-              Know your
-              <br />
-              money&rsquo;s value.
-            </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-muted">
-              Convert currencies instantly, compare rates, explore historical movement, and
-              make smarter international money decisions.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Link
-                href="/converter"
-                className="inline-flex items-center rounded-sm bg-emerald px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-strong"
-              >
-                Open full converter
+      {/* 1. Hero with 3D Rotating Earth and Original Converter */}
+      <HeroInteractiveSection
+        defaultFrom={settings.defaultBaseCurrency || "USD"}
+        defaultTo={settings.defaultQuoteCurrency || "PKR"}
+        homepage={homepage}
+      />
+
+      {/* 2. Platform Highlights — Staggered 3-Card Showcase */}
+      <section className="border-b border-border bg-surface-elevated py-14 sm:py-16">
+        <Container>
+          <StaggeredHighlights />
+        </Container>
+      </section>
+
+      {/* 3. Popular Currency Conversions — Interactive Carousel */}
+      <section className="border-b border-border bg-bg py-14 sm:py-18">
+        <Container>
+          <PopularConversionsCarousel
+            items={pairSnapshots.map((snap) => {
+              const baseCur = getCurrency(snap.base);
+              const quoteCur = getCurrency(snap.quote);
+              return {
+                slug: pairSlug(snap.base, snap.quote),
+                base: snap.base,
+                quote: snap.quote,
+                baseFlag: baseCur?.flag || "",
+                quoteFlag: quoteCur?.flag || "",
+                rate: snap.rate,
+                change7dPct: snap.change7dPct,
+                updatedAt: snap.updatedAt,
+              };
+            })}
+            trustStatement={store.homepage.trustStatement}
+          />
+        </Container>
+      </section>
+
+      {/* 4. Exchange-Rate Overview */}
+      <section className="border-b border-border bg-bg py-14 sm:py-18">
+        <Container>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.64fr_0.36fr] lg:items-start">
+            {/* Left elevated framed table */}
+            {usdRates.ok ? (
+              <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface-elevated p-2 shadow-[0_18px_45px_-28px_rgba(0,0,0,0.18)] sm:p-3">
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-surface text-left text-xs font-medium text-ink-secondary">
+                        <th className="px-4 py-3">Currency</th>
+                        <th className="hidden px-4 py-3 sm:table-cell">Country / Region</th>
+                        <th className="px-4 py-3 text-right">1 USD =</th>
+                        <th className="hidden px-4 py-3 text-right md:table-cell">
+                          Inverse (1 unit)
+                        </th>
+                        <th className="px-4 py-3 text-right">Converter</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border bg-surface-elevated">
+                      {OVERVIEW_CODES.map((code) => {
+                        const cur = currencyList.find((c) => c.code === code);
+                        const rate = usdRates.data.rates[code];
+                        const inv = rate && rate > 0 ? 1 / rate : null;
+                        if (!cur) return null;
+                        return (
+                          <tr key={code} className="transition-colors hover:bg-bg">
+                            <td className="px-4 py-3">
+                              <span aria-hidden="true" className="mr-2">
+                                {cur.flag}
+                              </span>
+                              <span className="font-mono font-medium text-ink">{cur.code}</span>{" "}
+                              <span className="text-ink-secondary">{cur.name}</span>
+                            </td>
+                            <td className="hidden px-4 py-3 text-xs text-ink-secondary sm:table-cell">
+                              {cur.country}
+                            </td>
+                            <td className="px-4 py-3 text-right font-mono font-medium tabular text-ink">
+                              {rate !== undefined ? formatRate(rate) : "—"}
+                            </td>
+                            <td className="hidden px-4 py-3 text-right font-mono text-xs tabular text-ink-secondary md:table-cell">
+                              {inv !== null ? `${formatRate(inv)} USD` : "—"}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <Link
+                                href={`/convert/${pairSlug("USD", cur.code)}`}
+                                className="font-mono text-xs font-medium text-ink underline underline-offset-4 hover:text-ink-secondary"
+                              >
+                                USD → {cur.code}
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-negative">{usdRates.error}</p>
+            )}
+
+            {/* Right editorial column */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <h2 className="heading-section text-ink">
+                  Every rate against the dollar
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-secondary">
+                  Current indicative rates against 1 US Dollar, inverse parity, and direct links to
+                  pair pages.
+                </p>
+                <Link
+                  href="/rates"
+                  className="mt-6 inline-flex items-center justify-center rounded-md bg-[#111111] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
+                >
+                  Open full directory
+                </Link>
+              </div>
+
+              {usdRates.ok && (
+                <div className="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-ink-secondary">
+                  <p>Source: {usdRates.data.source}</p>
+                  <p className="mt-1 text-ink-subtle">
+                    Indicative rates only &middot; Updated {formatRelativeTime(usdRates.data.updatedAt)}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* 5. Interactive Historical Chart */}
+      <section className="border-b border-border bg-bg py-14 sm:py-18">
+        <Container>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.36fr_0.64fr] lg:items-start">
+            {/* Left editorial column */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <h2 className="heading-section text-ink">
+                  See where a rate has been
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-secondary">
+                  Inspect verified European Central Bank reference series across 1D, 1W, 1M, 3M,
+                  6M, 1Y, and ALL timeframes.
+                </p>
+                <Link
+                  href="/historical-rates"
+                  className="mt-6 inline-flex items-center justify-center rounded-md bg-[#111111] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
+                >
+                  Explore history
+                </Link>
+              </div>
+
+              <div className="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-ink-secondary">
+                <p>
+                  Coverage includes 30 ECB-tracked currencies such as USD, EUR, GBP, BRL, INR,
+                  CAD, AUD, and JPY. Pairs outside ECB coverage show an explicit notice instead
+                  of synthetic estimates.
+                </p>
+              </div>
+            </div>
+
+            {/* Right elevated framed historical chart */}
+            <div className="min-w-0 rounded-xl border border-border bg-surface-elevated p-3 shadow-[0_18px_45px_-28px_rgba(0,0,0,0.18)] sm:p-5">
+              <HistoricalRatesExplorer initialBase="USD" initialQuote="BRL" />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Container className="py-4">
+        <AdSlot id="home-mid" />
+      </Container>
+
+      {/* 6. Latest Articles — Staggered 3-Card Editorial Trio */}
+      <section className="border-b border-border bg-surface-elevated py-14 sm:py-18">
+        <Container>
+          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <SectionHeading
+              title="Latest articles &amp; guides"
+              description="Practical explanations of transfer fees, freelancer pricing, travel budgeting, and exchange-rate mechanics."
+            />
+            <div className="flex items-center gap-5 text-sm font-medium">
+              <Link href="/blog" className="text-ink underline underline-offset-4 hover:text-ink-secondary">
+                All articles →
               </Link>
-              <Link href="/guides/how-currency-conversion-works" className="text-sm text-ink-muted hover:text-ink">
-                How conversion works →
+              <Link href="/guides" className="text-ink-secondary hover:text-ink">
+                Core guides →
               </Link>
             </div>
           </div>
 
-          <div className="animate-rise" style={{ animationDelay: "140ms" }}>
-            <ConverterCard />
-          </div>
+          <StaggeredArticleTrio articles={trioArticles} categoryMap={categoryMap} />
         </Container>
       </section>
 
-      {/* Popular conversions */}
-      <section className="border-b border-line py-16">
-        <Container>
+      {/* 9. Frequently Asked Questions */}
+      <section className="bg-bg py-14 sm:py-18">
+        <Container className="max-w-4xl">
           <SectionHeading
-            eyebrow="Most searched"
-            title="Popular currency conversions"
-            description="Live, dedicated pages for the pairs people check most, each with rate tables, guidance, and context — not just a number."
+            title="Frequently asked questions"
+            description="How indicative mid-market rates, data updates, and historical series work."
           />
-          <div className="mt-8 divide-y divide-line border-y border-line">
-            {featuredPairs.map((pair) => {
-              const base = getCurrency(pair.base);
-              const quote = getCurrency(pair.quote);
-              return (
-                <Link
-                  key={pair.base}
-                  href={`/${pairSlug(pair.base, pair.quote)}`}
-                  className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-emerald-tint/40"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="font-mono text-sm text-ink-faint tabular">
-                      {base?.flag} {quote?.flag}
-                    </span>
-                    <span className="font-display text-lg text-ink">
-                      {pair.base} <span className="text-ink-faint">→</span> {pair.quote}
-                    </span>
-                    <span className="hidden text-sm text-ink-muted sm:inline">
-                      {base?.name} to {quote?.name}
-                    </span>
+
+          <div className="mt-8 divide-y divide-border border-y border-border">
+            {faqs.map((faq) => (
+              <details key={faq.id} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium text-ink sm:text-lg">
+                  <span>{faq.question}</span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 font-mono text-base text-ink-secondary transition-transform duration-150 group-open:rotate-45"
+                  >
+                    +
                   </span>
-                  <span className="text-sm text-emerald-strong opacity-0 transition-opacity group-hover:opacity-100">
-                    View rate →
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* Why Currivo */}
-      <section className="border-b border-line py-16">
-        <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeading eyebrow="Why Currivo" title="Built to be useful, not just fast" />
-          <dl className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-            {[
-              { t: "Clear rates", d: "Every result shows the exact rate used and when it was last updated — no hidden math." },
-              { t: "Real tools", d: "Calculators built for freelancers, travelers, and shoppers, not just a single conversion box." },
-              { t: "Global coverage", d: "Support for major world currencies alongside deep coverage of Pakistan-focused pairs." },
-              { t: "Transparent methodology", d: "We show our data source and never fill gaps with invented numbers." },
-            ].map((item) => (
-              <div key={item.t}>
-                <dt className="font-display text-lg text-ink">{item.t}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-ink-muted">{item.d}</dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-
-      <Container className="py-10">
-        <AdSlot id="home-mid" />
-      </Container>
-
-      {/* Tools */}
-      <section className="border-b border-y border-line py-16">
-        <Container>
-          <SectionHeading
-            eyebrow="Money tools"
-            title="Beyond a single conversion"
-            description="Purpose-built calculators for the situations people actually search for."
-          />
-          <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {tools.map((tool) => (
-              <Link
-                key={tool.href}
-                href={tool.href}
-                className="flex flex-col justify-between gap-6 bg-paper-raised p-6 transition-colors hover:bg-emerald-tint/40"
-              >
-                <div>
-                  <h3 className="font-display text-lg text-ink">{tool.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{tool.desc}</p>
-                </div>
-                <span className="text-sm font-medium text-emerald-strong">Open tool →</span>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* Historical preview */}
-      <section className="border-b border-line py-16">
-        <Container className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-          <div>
-            <SectionHeading
-              eyebrow="Movement over time"
-              title="See how a rate got here"
-              description="Rates don't move in a straight line. Currivo's historical view shows recent movement across 7, 30, 90, or 365 days for supported currency pairs, sourced from published reference rates."
-            />
-            <Link href="/historical-rates" className="mt-6 inline-flex items-center text-sm font-medium text-emerald-strong">
-              Explore historical rates →
-            </Link>
-          </div>
-          <DecorativeSparkline />
-        </Container>
-      </section>
-
-      {/* Guides */}
-      <section className="border-b border-line py-16">
-        <Container>
-          <SectionHeading
-            eyebrow="Learn"
-            title="Currency guides"
-            description="Straightforward explanations of how exchange rates and conversion actually work."
-          />
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { href: "/guides/how-currency-conversion-works", t: "How Currency Conversion Works" },
-              { href: "/guides/mid-market-exchange-rate", t: "What Is a Mid-Market Exchange Rate?" },
-              { href: "/guides/currency-conversion-fees", t: "Understanding Currency Conversion Fees" },
-              { href: "/guides/usd-to-pkr-guide", t: "How to Convert USD to PKR" },
-              { href: "/guides/exchange-rate-guide", t: "Why Exchange Rates Change" },
-              { href: "/guides/gbp-to-pkr-guide", t: "GBP to PKR: What to Know" },
-            ].map((g) => (
-              <Link key={g.href} href={g.href} className="group border-b border-line pb-4">
-                <h3 className="font-display text-lg text-ink group-hover:text-emerald-strong">{g.t}</h3>
-                <span className="mt-2 inline-block text-sm text-ink-faint">Read guide →</span>
-              </Link>
-            ))}
-          </div>
-          <Link href="/guides" className="mt-8 inline-flex text-sm font-medium text-emerald-strong">
-            View all guides →
-          </Link>
-        </Container>
-      </section>
-
-      {/* FAQ */}
-      <section className="border-b border-line py-16">
-        <Container className="max-w-3xl">
-          <SectionHeading eyebrow="Questions" title="Frequently asked" />
-          <div className="mt-8 divide-y divide-line border-t border-line">
-            {faqs.map((f) => (
-              <details key={f.q} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg text-ink">
-                  {f.q}
-                  <span className="shrink-0 text-ink-faint transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{f.a}</p>
+                <div className="mt-2.5 max-w-2xl space-y-2 text-sm leading-relaxed text-ink-secondary">
+                  <p>{faq.answer}</p>
+                  {faq.linkHref && faq.linkLabel && (
+                    <Link
+                      href={faq.linkHref}
+                      className="inline-flex text-xs font-medium text-ink underline underline-offset-4"
+                    >
+                      {faq.linkLabel} →
+                    </Link>
+                  )}
+                </div>
               </details>
             ))}
           </div>
         </Container>
       </section>
-
-      {/* Trust */}
-      <section className="py-14">
-        <Container className="max-w-3xl text-center">
-          <p className="font-display text-xl italic text-ink-muted">
-            &ldquo;Currivo is a trustworthy place to understand what your money is worth.&rdquo;
-          </p>
-          <p className="mt-4 text-sm text-ink-faint">
-            Rates are indicative and may differ from rates offered by banks, payment
-            providers, cards, or exchange services. Currivo does not provide financial advice.
-          </p>
-        </Container>
-      </section>
     </>
-  );
-}
-
-function DecorativeSparkline() {
-  // Purely illustrative pattern — not a representation of real rate data.
-  const points = "0,42 20,38 40,45 60,30 80,34 100,20 120,26 140,12 160,18 180,8";
-  return (
-    <div className="rounded-sm border border-line bg-paper-raised p-8" aria-hidden="true">
-      <svg viewBox="0 0 180 50" className="w-full" preserveAspectRatio="none">
-        <polyline points={points} fill="none" stroke="var(--color-emerald)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <p className="mt-4 text-xs text-ink-faint">Illustrative only — see live figures on the historical rates page.</p>
-    </div>
   );
 }

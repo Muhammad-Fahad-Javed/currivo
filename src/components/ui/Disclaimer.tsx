@@ -1,8 +1,19 @@
-export function RateDisclaimer({ className = "" }: { className?: string }) {
+export function RateDisclaimer({
+  className = "",
+  dark = false,
+}: {
+  className?: string;
+  dark?: boolean;
+}) {
   return (
-    <p className={`text-xs leading-relaxed text-ink-faint ${className}`}>
-      Rates are indicative and may differ from rates offered by banks, payment providers,
-      cards, or exchange services.
+    <p
+      className={`text-xs leading-relaxed ${
+        dark ? "text-on-dark-muted" : "text-ink-subtle"
+      } ${className}`}
+    >
+      Indicative mid-market reference rates for informational use only. Actual bank, card,
+      remittance, or cash-exchange rates include provider spreads and fees and are not
+      guaranteed.
     </p>
   );
 }

@@ -11,8 +11,8 @@ export default function PrivacyPolicyPage() {
   return (
     <Container className="py-12 sm:py-16">
       <div className="max-w-2xl">
-        <h1 className="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">Privacy Policy</h1>
-        <p className="mt-3 text-sm text-ink-faint">Last updated 2026.</p>
+        <h1 className="font-display text-4xl font-normal tracking-tight text-ink sm:text-5xl">Privacy Policy</h1>
+        <p className="mt-3 text-sm text-ink-subtle">Last updated 2026.</p>
 
         <div className="mt-10 space-y-8">
           <Section title="Overview">
@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
               enabled, Google and its partners may use cookies to serve ads based on a
               visitor&rsquo;s prior visits to this or other websites. You can opt out of
               personalized advertising through Google&rsquo;s Ads Settings, or through{" "}
-              <a href="https://www.aboutads.info" className="text-emerald-strong hover:underline" rel="noopener noreferrer" target="_blank">
+              <a href="https://www.aboutads.info" className="text-ink underline underline-offset-4" rel="noopener noreferrer" target="_blank">
                 www.aboutads.info
               </a>
               .
@@ -110,7 +110,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section>
       <h2 className="font-display text-xl text-ink">{title}</h2>
-      <div className="mt-2 space-y-3 text-sm leading-relaxed text-ink-muted">{children}</div>
+      <div className="mt-2 space-y-3 text-sm leading-relaxed text-ink-secondary">{children}</div>
     </section>
   );
 }

@@ -4,7 +4,7 @@ import { isValidCurrencyCode } from "@/lib/currency/currencies";
 
 export const runtime = "nodejs";
 
-const ALLOWED_DAYS = new Set([7, 30, 90, 365]);
+const ALLOWED_DAYS = new Set([0, 1, 7, 30, 90, 180, 365]);
 
 export async function GET(req: NextRequest) {
   const base = (req.nextUrl.searchParams.get("base") || "USD").toUpperCase();
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
 
   const result = await getHistoricalRates(base, quote, days);
   if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 502 });
+    return NextResponse.json({ ok: false, error: result.error }, { status: 422 });
   }
 
   return NextResponse.json(

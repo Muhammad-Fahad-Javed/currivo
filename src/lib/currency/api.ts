@@ -17,14 +17,9 @@ const FETCH_TIMEOUT_MS = 8000;
 const REVALIDATE_SECONDS = 300; // 5 minutes — avoids hammering the provider while staying fresh.
 
 /**
- * Fetches live exchange rates for a base currency from the configured
+ * Fetches indicative exchange rates for a base currency from the configured
  * provider. Never returns fabricated data: on any failure it returns an
  * explicit error instead of stale or made-up rates.
- *
- * Providers supported out of the box:
- *  - open.er-api.com (default, no API key required)
- *  - exchangerate-api.com v6 (set EXCHANGE_RATE_API_KEY to switch to it)
- *  - any provider matching the {base} URL pattern via EXCHANGE_RATE_API_URL
  */
 export async function getLatestRates(base: string): Promise<RatesResponse> {
   const apiKey = process.env.EXCHANGE_RATE_API_KEY;
@@ -34,14 +29,15 @@ export async function getLatestRates(base: string): Promise<RatesResponse> {
   let source: string;
 
   if (apiKey) {
-    // exchangerate-api.com v6 authenticated pattern.
     url = `https://v6.exchangerate-api.com/v6/${apiKey}/latest/${base}`;
     source = "exchangerate-api.com";
   } else if (configuredUrl) {
     url = configuredUrl.includes("{base}")
       ? configuredUrl.replace("{base}", base)
       : `${configuredUrl.replace(/\/$/, "")}/${base}`;
-    source = new URL(configuredUrl.includes("{base}") ? configuredUrl.replace("{base}", base) : configuredUrl).hostname;
+    source = new URL(
+      configuredUrl.includes("{base}") ? configuredUrl.replace("{base}", base) : configuredUrl
+    ).hostname;
   } else {
     url = `${DEFAULT_PROVIDER_URL}/${base}`;
     source = "open.er-api.com";
@@ -62,7 +58,6 @@ export async function getLatestRates(base: string): Promise<RatesResponse> {
 
     const json = await res.json();
 
-    // Normalize across the two supported provider response shapes.
     const rates: Record<string, number> | undefined = json.rates || json.conversion_rates;
     const updatedAt: string =
       json.time_last_update_utc || json.time_last_update || new Date().toISOString();
@@ -99,6 +94,19 @@ export interface ConvertResult {
 export async function getPairRate(base: string, quote: string): Promise<
   { ok: true; data: ConvertResult } | { ok: false; error: string }
 > {
+  if (base === quote) {
+    return {
+      ok: true,
+      data: {
+        base,
+        quote,
+        rate: 1,
+        updatedAt: new Date().toISOString(),
+        source: "Identity parity",
+      },
+    };
+  }
+
   const result = await getLatestRates(base);
   if (!result.ok) return result;
   const rate = result.data.rates[quote];
@@ -125,16 +133,16 @@ export interface HistoricalResult {
 
 /**
  * Historical series via the Frankfurter API (European Central Bank
- * reference rates, no key required). Frankfurter only covers ECB-tracked
- * currencies — for anything outside that set we return an explicit
- * "unsupported" result rather than inventing data.
+ * reference rates, no key required). Verified against live /currencies list.
  */
-const FRANKFURTER_CURRENCIES = new Set([
-  "USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "CNY", "INR", "SGD",
-  "HKD", "NZD", "SEK", "NOK", "DKK", "ZAR", "TRY", "MYR", "THB",
+export const FRANKFURTER_CURRENCIES = new Set([
+  "AUD", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD",
+  "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK",
+  "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "USD", "ZAR",
 ]);
 
 export function isHistoricalSupported(base: string, quote: string): boolean {
+  if (base === quote) return false;
   return FRANKFURTER_CURRENCIES.has(base) && FRANKFURTER_CURRENCIES.has(quote);
 }
 
@@ -143,16 +151,30 @@ export async function getHistoricalRates(
   quote: string,
   days: number
 ): Promise<{ ok: true; data: HistoricalResult } | { ok: false; error: string }> {
-  if (!isHistoricalSupported(base, quote)) {
+  if (base === quote) {
     return {
       ok: false,
-      error: `Historical data for ${base}/${quote} isn't available from our free data source. Frankfurter (ECB reference rates) only covers major currencies — ${base === "PKR" || quote === "PKR" ? "PKR is not one of them" : "one of these two currencies is not one of them"}.`,
+      error: "Choose two different currencies to view historical movement.",
+    };
+  }
+
+  if (!isHistoricalSupported(base, quote)) {
+    const unsupported = [base, quote].filter((c) => !FRANKFURTER_CURRENCIES.has(c));
+    return {
+      ok: false,
+      error: `Historical series for ${base}/${quote} is unavailable from Frankfurter (ECB reference rates). ${unsupported.join(" and ")} ${unsupported.length > 1 ? "are" : "is"} outside ECB reference coverage.`,
     };
   }
 
   const end = new Date();
   const start = new Date();
-  start.setDate(start.getDate() - days);
+  if (days === 0) {
+    start.setFullYear(2000, 0, 1);
+  } else if (days === 1) {
+    start.setDate(start.getDate() - 7);
+  } else {
+    start.setDate(start.getDate() - days);
+  }
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
   const controller = new AbortController();
@@ -166,16 +188,28 @@ export async function getHistoricalRates(
     }
     const json = await res.json();
     const rates: Record<string, Record<string, number>> = json.rates || {};
-    const points: HistoricalPoint[] = Object.entries(rates)
+    let points: HistoricalPoint[] = Object.entries(rates)
       .map(([date, obj]) => ({ date, rate: obj[quote] }))
       .filter((p) => typeof p.rate === "number")
       .sort((a, b) => a.date.localeCompare(b.date));
+
+    if (days === 1 && points.length > 2) {
+      points = points.slice(-2);
+    } else if (points.length > 220) {
+      const step = Math.ceil(points.length / 200);
+      points = points.filter((_, idx) => idx % step === 0 || idx === points.length - 1);
+    }
 
     if (points.length === 0) {
       return { ok: false, error: "No historical data points were returned for this range." };
     }
 
-    return { ok: true, data: { base, quote, points, source: "Frankfurter (ECB reference rates)" } };
+    const source =
+      days === 1
+        ? "Frankfurter (Latest ECB daily reference close; intraday ticks unavailable)"
+        : "Frankfurter (ECB reference rates)";
+
+    return { ok: true, data: { base, quote, points, source } };
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "AbortError";
     return {
@@ -187,4 +221,56 @@ export async function getHistoricalRates(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export interface PairSnapshot {
+  base: string;
+  quote: string;
+  rate: number | null;
+  updatedAt: string | null;
+  source: string | null;
+  change7dPct: number | null;
+}
+
+/**
+ * Fetches live rate + real 7-day ECB percentage movement when supported.
+ * Never fabricates change percentages for pairs without historical coverage.
+ */
+export async function getPairSnapshots(
+  pairs: { base: string; quote: string }[]
+): Promise<PairSnapshot[]> {
+  const uniqueBases = Array.from(new Set(pairs.map((p) => p.base)));
+  const baseResults = new Map<string, RatesResponse>();
+
+  await Promise.all(
+    uniqueBases.map(async (base) => {
+      baseResults.set(base, await getLatestRates(base));
+    })
+  );
+
+  return Promise.all(
+    pairs.map(async ({ base, quote }) => {
+      const live = baseResults.get(base);
+      const rate = live && live.ok && typeof live.data.rates[quote] === "number"
+        ? live.data.rates[quote]
+        : null;
+      const updatedAt = live && live.ok ? live.data.updatedAt : null;
+      const source = live && live.ok ? live.data.source : null;
+
+      let change7dPct: number | null = null;
+      if (isHistoricalSupported(base, quote)) {
+        const hist = await getHistoricalRates(base, quote, 10);
+        if (hist.ok && hist.data.points.length >= 2) {
+          const pts = hist.data.points;
+          const first = pts[0].rate;
+          const last = pts[pts.length - 1].rate;
+          if (first > 0) {
+            change7dPct = ((last - first) / first) * 100;
+          }
+        }
+      }
+
+      return { base, quote, rate, updatedAt, source, change7dPct };
+    })
+  );
 }
