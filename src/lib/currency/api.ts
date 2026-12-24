@@ -15,13 +15,25 @@ export type RatesResponse =
 const DEFAULT_PROVIDER_URL = "https://open.er-api.com/v6/latest";
 const FETCH_TIMEOUT_MS = 8000;
 const REVALIDATE_SECONDS = 300; // 5 minutes — avoids hammering the provider while staying fresh.
+const inFlightLatest = new Map<string, Promise<RatesResponse>>();
 
 /**
  * Fetches indicative exchange rates for a base currency from the configured
- * provider. Never returns fabricated data: on any failure it returns an
- * explicit error instead of stale or made-up rates.
+ * provider. Deduplicates concurrent in-flight requests for the same base
+ * currency and never returns fabricated data.
  */
 export async function getLatestRates(base: string): Promise<RatesResponse> {
+  const existing = inFlightLatest.get(base);
+  if (existing) return existing;
+
+  const task = fetchLatestRatesUncached(base).finally(() => {
+    inFlightLatest.delete(base);
+  });
+  inFlightLatest.set(base, task);
+  return task;
+}
+
+async function fetchLatestRatesUncached(base: string): Promise<RatesResponse> {
   const apiKey = process.env.EXCHANGE_RATE_API_KEY;
   const configuredUrl = process.env.EXCHANGE_RATE_API_URL;
 

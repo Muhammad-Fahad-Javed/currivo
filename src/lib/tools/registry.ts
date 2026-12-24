@@ -30,7 +30,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Live mid-market",
     previewValue: "1 USD → 36 Currencies",
     description: "Convert amounts between 36 world currencies using indicative mid-market exchange rates.",
-    seoTitle: "Currency Converter — Convert 36 Currencies at Mid-Market Rates",
+    seoTitle: "Currency Converter — 36 World Currencies",
     metaDescription:
       "Convert between USD, PKR, BRL, EUR, GBP, AED, INR, and 29+ other currencies with indicative mid-market exchange rates and clear update timestamps.",
     formulaSummary: "Converted Amount = Source Amount × Indicative Mid-Market Rate (Base → Quote)",
@@ -62,7 +62,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Spread model",
     previewValue: "0% vs 2.5% Bank",
     description: "Calculate conversions with custom provider spread simulation, inverse rates, and multi-unit reference tables.",
-    seoTitle: "Exchange Rate Calculator — Mid-Market vs. Provider Spread",
+    seoTitle: "Exchange Rate & Spread Calculator",
     metaDescription:
       "Calculate currency conversions, inverse unit rates, and the exact cost of any bank or exchange spread percentage.",
     formulaSummary: "Effective Rate = Mid-Market Rate × (1 − Spread % / 100); Spread Cost = (Mid-Market − Effective) × Amount",
@@ -94,7 +94,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Net payout example",
     previewValue: "$1,500 → $1,340 net",
     description: "Estimate net take-home payout after marketplace fees, fixed deductions, FX spread, and currency conversion.",
-    seoTitle: "Freelancer Income Calculator — Net Payout After Fees & FX",
+    seoTitle: "Freelancer Income & FX Payout Calculator",
     metaDescription:
       "Estimate what lands in your local bank account from international freelance invoices after platform fees, fixed deductions, and currency conversion.",
     formulaSummary: "Net Payout = ((Gross − Gross × Platform Fee% − Fixed Fees) × Mid-Market Rate × (1 − FX Spread%))",
@@ -126,7 +126,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Annualized view",
     previewValue: "$60k/yr = $5k/mo",
     description: "Compare compensation across hourly, weekly, monthly, and annual pay periods in another currency.",
-    seoTitle: "Salary Currency Converter — Hourly, Monthly & Yearly Compensation",
+    seoTitle: "Salary Currency Converter — Pay Breakdown",
     metaDescription:
       "Convert hourly, weekly, monthly, or annual salaries across 36 currencies with customizable hours per week and paid weeks per year.",
     formulaSummary: "Annual Salary = Hourly × Hours/Week × Paid Weeks/Year (or Monthly × 12); Target Annual = Annual × Exchange Rate",
@@ -157,7 +157,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Trip budget",
     previewValue: "10d × $120 + 10%",
     description: "Budget daily trip spending, add a contingency buffer, and convert total travel cash into destination currency.",
-    seoTitle: "Travel Money Calculator — Daily Trip Budget & Currency Estimator",
+    seoTitle: "Travel Money & Trip Budget Calculator",
     metaDescription:
       "Plan your international trip budget by trip duration, daily allowance, optional contingency buffer, and destination currency.",
     formulaSummary: "Total Home Budget = Days × Daily Spend × (1 + Contingency %); Destination Total = Total Home Budget × Exchange Rate",
@@ -184,7 +184,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Fee + FX spread",
     previewValue: "$15 wire + 2% FX",
     description: "Measure the true cost of sending money abroad by combining upfront transfer fees with hidden FX spread markups.",
-    seoTitle: "International Transfer Fee Calculator — Hidden FX Spread & Total Cost",
+    seoTitle: "International Transfer Fee & FX Calculator",
     metaDescription:
       "Calculate the total cost of an international money transfer including flat fees and hidden exchange-rate markups against the mid-market rate.",
     formulaSummary: "Delivered = (Send Amount − Upfront Fee) × Quoted Rate; Total Cost % = (Mid-Market Value − Delivered) ÷ Mid-Market Value × 100",
@@ -212,7 +212,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Rate markup check",
     previewValue: "278.5 → 272.0 (−2.3%)",
     description: "Compute percentage of a value, percentage change between two rates, and FX markup or discount percentages.",
-    seoTitle: "Percentage Calculator — FX Markups, Percentage Change & Margins",
+    seoTitle: "Percentage & FX Markup Calculator",
     metaDescription:
       "Free percentage calculator with three modes: X% of Y, percentage change between two numbers, and percentage markup/discount calculations.",
     formulaSummary: "% Change = ((New − Old) ÷ |Old|) × 100; X% of Y = (X ÷ 100) × Y",
@@ -239,7 +239,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Side-by-side",
     previewValue: "USD / BRL · ECB Trend",
     description: "Compare two currencies side by side with live mid-market conversion, inverse parity, and historical ECB charts.",
-    seoTitle: "Currency Comparison Tool — Side-by-Side Rates & Historical Trends",
+    seoTitle: "Currency Comparison & ECB Trends Tool",
     metaDescription:
       "Compare two currencies side by side with live indicative mid-market rates, inverse rates, and interactive 7D–1Y ECB historical charts.",
     formulaSummary: "Pair Rate = Base→Quote; Inverse Rate = Quote→Base; Period Change = ((End − Start) ÷ Start) × 100",
@@ -267,7 +267,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Landed cost",
     previewValue: "$120 + 2.5% card fee",
     description: "Price international online purchases in your home currency including foreign-transaction fees and import duties.",
-    seoTitle: "Shopping Cost Calculator — Foreign Card Fees, Duties & Home Price",
+    seoTitle: "International Shopping & Duty Calculator",
     metaDescription:
       "Calculate the true landed cost of an international online purchase in your home currency after card foreign-transaction fees and duties.",
     formulaSummary: "Landed Foreign Cost = Item Price × (1 + Card Fee% / 100 + Duty% / 100); Home Cost = Landed × Exchange Rate",
@@ -294,7 +294,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Billable target",
     previewValue: "28h/wk → $61.38/hr",
     description: "Calculate the hourly rate you need to charge global clients based on target income, expenses, taxes, and billable hours.",
-    seoTitle: "Freelance Hourly Rate Calculator — Multi-Currency Rate Planner",
+    seoTitle: "Freelance Hourly Rate FX Calculator",
     metaDescription:
       "Calculate your required freelance or consulting hourly rate from target net income, annual expenses, tax reserve, and billable hours—with live FX conversion.",
     formulaSummary: "Hourly Rate = ((Target Net + Annual Expenses) ÷ (1 − Tax Rate% / 100)) ÷ (Billable Hours/Week × Working Weeks/Year)",
@@ -321,7 +321,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "Monthly net",
     previewValue: "$45/hr → $5,801/mo",
     description: "Break down gross and net monthly income from hourly, daily, or annual contracts and convert into your home currency.",
-    seoTitle: "Monthly Income Calculator — Gross, Net & Multi-Currency Breakdown",
+    seoTitle: "Monthly Income & Currency Calculator",
     metaDescription:
       "Calculate gross and net monthly income from hourly, weekly, or annual earnings with tax/deduction modeling and live currency conversion.",
     formulaSummary: "Gross Monthly = Annual Gross ÷ 12; Net Monthly = Gross Monthly × (1 − Deduction % / 100)",
@@ -348,7 +348,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewLabel: "10-year compounding",
     previewValue: "4.5%/yr → −35.6% value",
     description: "Model purchasing-power erosion and future cost equivalents over time using compound annual inflation rates.",
-    seoTitle: "Inflation Calculator — Compound Purchasing Power & Future Value",
+    seoTitle: "Inflation & Purchasing Power Calculator",
     metaDescription:
       "Calculate how compound annual inflation changes purchasing power and future costs over 1 to 50 years, with currency formatting for USD, EUR, GBP, BRL, and PKR.",
     formulaSummary: "Future Equivalent Cost = Amount × (1 + r)^n; Purchasing Power in Today's Money = Amount ÷ (1 + r)^n",
@@ -376,7 +376,7 @@ export const FINANCIAL_TOOLS: ToolDefinition[] = [
     previewValue: "US · UK · CA · AU · DE",
     description:
       "Estimate cryptocurrency capital gains or losses, cost basis, holding-period rules, and indicative tax across 5 supported jurisdictions.",
-    seoTitle: "Crypto Tax Calculator — Capital Gains & Cost Basis Estimator",
+    seoTitle: "Crypto Tax & Capital Gains Calculator",
     metaDescription:
       "Estimate cryptocurrency capital gains, cost basis, transaction fees, and indicative tax for US, UK, Canada, Australia, and Germany with clear rule breakdowns.",
     formulaSummary:

@@ -8,9 +8,9 @@ import { featuredPairs, pairSlug } from "@/lib/currency/pairs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Exchange Rates Directory — Live Indicative Mid-Market Rates",
+  title: "Live Exchange Rates Directory (36 Currencies)",
   description:
-    "Searchable directory of live indicative mid-market exchange rates across 36 global currencies with base currency switching, filtering, and sorting.",
+    "Searchable directory of indicative mid-market exchange rates across 36 global currencies with base currency switching, filtering, and sorting.",
   alternates: { canonical: "/rates" },
 };
 

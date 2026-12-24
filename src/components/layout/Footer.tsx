@@ -118,7 +118,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="mt-12 flex flex-col gap-2 border-t border-[#1e2025] pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-[#1e2025] pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} Currivo Exchange. Indicative mid-market rates are for
             informational use only.

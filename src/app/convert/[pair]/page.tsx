@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const baseCurrency = getCurrency(base);
   const quoteCurrency = getCurrency(quote);
   const isCurated = staticPairSlugs.includes(resolved.slug);
-  const title = `${base} to ${quote} Converter — ${baseCurrency?.name || base} to ${quoteCurrency?.name || quote}`;
+  const title = `${base} to ${quote} Exchange Rate & Converter`;
   const description = `Convert ${baseCurrency?.name || base} (${base}) to ${quoteCurrency?.name || quote} (${quote}) at today's indicative mid-market exchange rate, with conversion tables and fee guidance.`;
 
   return {
