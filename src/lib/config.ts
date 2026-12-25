@@ -3,8 +3,9 @@
  * NEXT_PUBLIC_SITE_URL must be set in production (see .env.example).
  */
 function resolveSiteUrl(): string {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  if (envUrl && !(process.env.VERCEL_ENV === "production" && envUrl.includes(".vercel.app"))) {
+    return envUrl;
   }
   if (process.env.VERCEL_ENV === "production") {
     return "https://currivo.devs.surf";

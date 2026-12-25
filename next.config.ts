@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
         destination: "https://currivo.devs.surf/:path*",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "currivo-nu.vercel.app" }],
+        destination: "https://currivo.devs.surf/:path*",
+        permanent: true,
+      },
     ];
   },
   async headers() {
